@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cost Detection Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="nav-brand">
+            <h1>🧠 AI Cost Detection System</h1>
+            <p>Multi-Modal LLM Cost Tracking & Optimization</p>
+        </div>
+        <div class="nav-links">
+            <a href="#dashboard" class="nav-link active">Dashboard</a>
+            <a href="#calculator" class="nav-link">Calculator</a>
+            <a href="#comparator" class="nav-link">Comparator</a>
+            <a href="#predictor" class="nav-link">Predictor</a>
+            <a href="#optimizer" class="nav-link">Optimizer</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section">
+            <h2>💹 Dashboard</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Monthly Spend</h3>
+                    <p class="stat-value">$0.00</p>
+                    <p class="stat-subtext">₹0.00</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Budget Used</h3>
+                    <p class="stat-value alert-yellow">0%</p>
+                    <p class="stat-subtext">of ₹83,500</p>
+                </div>
+                <div class="stat-card">
+                    <h3>API Calls</h3>
+                    <p class="stat-value">0</p>
+                    <p class="stat-subtext">this month</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Cost Trend</h3>
+                    <p class="stat-value alert-green">Stable</p>
+                    <p class="stat-subtext">±0% MoM</p>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Spending by Provider (Last 30 Days)</h3>
+                <canvas id="pieChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>Daily Cost Trend</h3>
+                <canvas id="lineChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Calculator Section -->
+        <section id="calculator" class="section">
+            <h2>🧮 Cost Calculator</h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Provider:</label>
+                    <select id="provider">
+                        <option value="openai">OpenAI</option>
+                        <option value="anthropic">Anthropic</option>
+                        <option value="google">Google</option>
+                        <option value="cohere">Cohere</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Model:</label>
+                    <select id="model">
+                        <option value="gpt-4o">GPT-4o</option>
+                        <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                        <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Input Tokens:</label>
+                    <input type="number" id="inputTokens" value="1000" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Output Tokens:</label>
+                    <input type="number" id="outputTokens" value="500" min="0">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="calculateCost()">Calculate Cost</button>
+
+            <div id="calcResult" class="result-box" style="display: none;">
+                <h3>Cost Breakdown</h3>
+                <div class="breakdown">
+                    <p><strong>Input Cost:</strong> <span id="inputCost">$0</span></p>
+                    <p><strong>Output Cost:</strong> <span id="outputCost">$0</span></p>
+                    <hr>
+                    <p><strong>Total USD:</strong> <span id="totalUSD" class="highlight">$0</span></p>
+                    <p><strong>Total INR:</strong> <span id="totalINR" class="highlight">₹0</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparator Section -->
+        <section id="comparator" class="section">
+            <h2>⚖️ Model Comparator</h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Input Tokens:</label>
+                    <input type="number" id="compareInputTokens" value="1000" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Output Tokens:</label>
+                    <input type="number" id="compareOutputTokens" value="500" min="0">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="compareModels()">Compare All Models</button>
+
+            <div id="comparisonTable" style="display: none; margin-top: 2rem;">
+                <h3>Model Comparison Results</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Provider</th>
+                            <th>Model</th>
+                            <th>Cost (USD)</th>
+                            <th>Cost (INR)</th>
+                            <th>Quality Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Predictor Section -->
+        <section id="predictor" class="section">
+            <h2>📈 Cost Predictor</h2>
+            
+            <div class="form-group">
+                <label>Historical Daily Costs (comma separated):</label>
+                <textarea id="historicalCosts" rows="3">100,105,103,110,115,112,118</textarea>
+                <p class="help-text">Enter your last 7+ days of costs for better prediction</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="predictSpending()">Predict Monthly Spend</button>
+
+            <div id="predictionResult" class="result-box" style="display: none;">
+                <h3>Monthly Spending Prediction</h3>
+                <div class="breakdown">
+                    <p><strong>Predicted Spend:</strong> <span id="predictedSpend">$0</span> (₹<span id="predictedSpendINR">0</span>)</p>
+                    <p><strong>Confidence:</strong> <span id="confidence">0</span>%</p>
+                    <p><strong>Trend:</strong> <span id="trend">Stable</span></p>
+                    <p><strong>Daily Average:</strong> <span id="dailyAverage">$0</span></p>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="forecastChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Optimizer Section -->
+        <section id="optimizer" class="section">
+            <h2>✨ Model Optimizer</h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Task Description:</label>
+                    <textarea id="taskDesc" rows="3" placeholder="e.g., Image analysis and content moderation"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Quality Requirement:</label>
+                    <select id="qualityReq">
+                        <option value="low">Low Cost (Quality ≥ 7.0/10)</option>
+                        <option value="medium" selected>Balanced (Quality ≥ 8.0/10)</option>
+                        <option value="high">High Quality (Quality ≥ 8.5/10)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="getRecommendation()">Get Recommendation</button>
+
+            <div id="optimizerResult" class="result-box" style="display: none;">
+                <h3>Recommended Model</h3>
+                <div class="recommendation-card">
+                    <h4 id="recModel">-</h4>
+                    <p id="recReasoning">-</p>
+                    <div class="breakdown">
+                        <p><strong>Cost:</strong> $<span id="recCost">0</span> (₹<span id="recCostINR">0</span>)</p>
+                        <p><strong>Quality Score:</strong> <span id="recQuality">0</span>/10</p>
+                        <p><strong>Speed Score:</strong> <span id="recSpeed">0</span>/10</p>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 2rem;">Alternative Options</h4>
+                <div id="alternatives"></div>
+            </div>
+        </section>
+
+        <!-- API Status Section -->
+        <section class="section">
+            <h2>⚙️ System Status</h2>
+            <div class="stat-card">
+                <p id="apiStatus">Checking...</p>
+                <p id="apiInfo" style="font-size: 0.9rem; margin-top: 0.5rem;"></p>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>AI Cost Detection System | v1.0.0 | Built with FastAPI + React</p>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
